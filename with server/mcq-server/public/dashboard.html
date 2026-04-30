@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Command Center</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --bg-panel: rgba(24, 24, 27, 0.7);
+            --border: rgba(63, 63, 70, 0.5);
+            --accent: #8b5cf6;
+            /* Violet */
+            --accent-glow: rgba(139, 92, 246, 0.5);
+            --text: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 1.4rem;
+            margin-bottom: 40px;
+            background: linear-gradient(to right, #c4b5fd, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .nav-item {
+            padding: 14px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(139, 92, 246, 0.15);
+            color: #fff;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            height: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tables (Glassmorphism) */
+        .table-container {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            /* Fixed height for scrolling */
+            overflow-y: auto;
+            /* Enable vertical scroll */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+            vertical-align: middle;
+            color: #d4d4d8;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Components */
+        .badge {
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bg-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .bg-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .bg-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .bg-muted {
+            background: rgba(113, 113, 122, 0.15);
+            color: #a1a1aa;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #7c3aed;
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-outline-danger {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: #ef4444;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .thumbnail {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+            cursor: zoom-in;
+            background: #18181b;
+        }
+
+        .thumbnail:hover {
+            transform: scale(3.5) translateY(-10px);
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: var(--accent);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            display: inline-block;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #3f3f46;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-card {
+            background: #18181b;
+            width: 900px;
+            max-height: 90vh;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .modal-body {
+            padding: 0;
+            display: flex;
+            height: 600px;
+        }
+
+        .image-col {
+            flex: 2;
+            background: #09090b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-right: 1px solid var(--border);
+            padding: 20px;
+        }
+
+        .image-col img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .action-col {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #121212;
+            overflow-y: auto;
+        }
+
+        .option-btn {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            color: #d4d4d8;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-btn:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--accent);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .option-btn span {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">⚡ MCQ/AI</div>
+        <div class="nav-item active" onclick="switchTab('logs')">📜 Activity Logs</div>
+        <div class="nav-item" onclick="switchTab('devices')">📱 Devices</div>
+        <div class="nav-item" onclick="switchTab('errors')">⚠️ Failures</div>
+        <div class="nav-item" onclick="switchTab('settings')">⚙️ API Keys</div>
+
+        <div
+            style="margin-top: auto; padding: 20px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border);">
+            <div
+                style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">
+                Global Auto-AI</div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span id="globalStats" style="font-size: 0.85rem; color: #fff;">Inactive</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="globalAutoToggle" onchange="toggleGlobalAuto(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <!-- LOGS VIEW -->
+        <div id="logs" class="view active">
+            <div class="header">
+                <div>
+                    <div class="page-title">Live Request Feed</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Real-time processing
+                        status</div>
+                </div>
+                <button class="btn btn-outline-danger btn-sm" onclick="clearLogs()">🗑️ Clear History</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Snapshot</th>
+                            <th>Time</th>
+                            <th>Req ID</th>
+                            <th>Device</th>
+                            <th>Status</th>
+                            <th>AI Answer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DEVICES VIEW -->
+        <div id="devices" class="view">
+            <div class="header">
+                <div>
+                    <div class="page-title">Connected Devices</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="refreshData()">↻ Refresh</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Device Identity</th>
+                            <th>Last Active</th>
+                            <th>Auto-Mode</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="devicesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ERRORS VIEW -->
+        <div id="errors" class="view">
+            <div class="header">
+                <div class="page-title" style="color: #f87171">Failed Requests</div>
+            </div>
+            <div class="table-container">
+                <table id="errorsTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Req ID</th>
+                            <th>Device</th>
+                            <th>Issue</th>
+                            <th>Recovery</th>
+                        </tr>
+                    </thead>
+                    <tbody id="errorsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SETTINGS VIEW -->
+        <div id="settings" class="view">
+            <div class="header">
+                <div class="page-title">AI Engine Configuration</div>
+                <div>
+                    <button class="btn btn-warning btn-sm" onclick="forceSync()">Force Sync DB</button>
+                    <button class="btn btn-primary btn-sm" onclick="refreshSettings()">↻ Refresh</button>
+                </div>
+            </div>
+
+            <div
+                style="margin-bottom: 30px; background: var(--bg-panel); padding: 30px; border-radius: 16px; border: 1px solid var(--border); backdrop-filter: blur(10px);">
+                <h3 style="margin-bottom: 20px; font-weight: 600;">Add Gemini API Key</h3>
+                <div style="display: flex; gap: 15px;">
+                    <input type="text" id="newApiKeyInput" placeholder="Paste your Google Gemini API Key here..."
+                        style="flex: 1; padding: 14px; border-radius: 8px; border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: white; outline: none; font-family: monospace;">
+                    <button class="btn btn-primary" onclick="addApiKey()">+ Add Key</button>
+                </div>
+                <div style="margin-top: 15px; font-size: 0.85rem; color: var(--text-muted);">
+                    Keys are automatically rotated. Tier 1 (1.5 Flash) is prioritized, falling back to Pro.
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Key ID</th>
+                            <th>Snippet</th>
+                            <th>Tiers</th>
+                            <th>Latency</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="settingsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approval Modal -->
+    <div id="approvalModal" class="modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 style="font-weight: 700; font-size: 1.2rem;">Manual Review</h3>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);" id="modalSub">Waiting for input...</div>
+                </div>
+                <button class="btn btn-sm btn-outline-danger" onclick="closeModal()">Close (Esc)</button>
+            </div>
+            <div class="modal-body">
+                <div class="image-col">
+                    <img id="modalImage" src="" alt="Question">
+                </div>
+                <div class="action-col">
+                    <div
+                        style="text-transform: uppercase; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-bottom: 10px;">
+                        Select Answer</div>
+                    <button class="option-btn" onclick="approve('A')"><span>A</span> Option A</button>
+                    <button class="option-btn" onclick="approve('B')"><span>B</span> Option B</button>
+                    <button class="option-btn" onclick="approve('C')"><span>C</span> Option C</button>
+                    <button class="option-btn" onclick="approve('D')"><span>D</span> Option D</button>
+                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 10px 0;">
+                    <button class="btn btn-primary" style="justify-content: center; padding: 16px;"
+                        onclick="approve(null)">⚡ Auto-Solve (Retry AI)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRequests = [];
+        let currentDevices = [];
+        let activeModalRequestId = null;
+        let currentDeviceFilter = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/global-auto').then(r => r.json()).then(d => {
+                const el = document.getElementById('globalAutoToggle');
+                el.checked = d.enabled;
+                updateGlobalStats(d.enabled);
+            });
+            refreshData();
+            setInterval(withErrorHandling(refreshData), 2000); // Robust polling
+        });
+
+        const withErrorHandling = (fn) => (...args) => fn(...args).catch(console.error);
+
+        function updateGlobalStats(enabled) {
+            const el = document.getElementById('globalStats');
+            el.textContent = enabled ? 'Active' : 'Inactive';
+            el.style.color = enabled ? 'var(--success)' : 'var(--text-muted)';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            // Sidebar Active State Logic (Simple index mapping)
+            const map = { 'logs': 0, 'devices': 1, 'errors': 2, 'settings': 3 };
+            const navs = document.querySelectorAll('.nav-item');
+            if (navs[map[tabId]]) navs[map[tabId]].classList.add('active');
+
+            if (tabId === 'settings') refreshSettings();
+        }
+
+        async function refreshData() {
+            try {
+                const fetchReqs = currentDeviceFilter
+                    ? fetch(`/api/devices/${currentDeviceFilter}/requests`).then(r => r.json()).then(d => d.requests)
+                    : fetch('/api/all-requests').then(r => r.json()).then(d => d.requests);
+
+                const [reqData, devData] = await Promise.all([
+                    fetchReqs,
+                    fetch('/api/devices').then(r => r.json())
+                ]);
+
+                // Merge strategy not strictly needed if server merges, but good for UI stability
+                // Currently server merging DB + Mem, so we just trust server.
+                currentRequests = reqData || [];
+                currentDevices = devData.devices || [];
+
+                renderLogs();
+                renderDevices();
+                renderErrors();
+            } catch (e) {
+                console.warn("Polling error:", e);
+            }
+        }
+
+        function toggleGlobalAuto(enabled) {
+            updateGlobalStats(enabled);
+            fetch('/api/toggle-global-auto', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled })
+            });
+        }
+
+        function renderLogs() {
+            const tbody = document.getElementById('logsTableBody');
+
+            // Filter logic if needed locally, though server handles it mostly
+            let logs = currentRequests;
+
+            if (logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 60px; color: var(--text-muted); font-style: italic;">Waiting for requests...</td></tr>';
+                return;
+            }
+
+            // Efficient Diffing could go here, but replacement is fast enough for <100 items
+            tbody.innerHTML = logs.map(req => {
+                let statusBadge = `<span class="badge bg-muted">${req.status}</span>`;
+                if (req.status === 'completed') statusBadge = `<span class="badge bg-success">Success</span>`;
+                if (req.status === 'pending') statusBadge = `<span class="badge bg-warning">Processing</span>`;
+                if (req.status === 'error') statusBadge = `<span class="badge bg-danger">Failed</span>`;
+
+                const imgThumb = req.image
+                    ? `<img src="${req.image}" class="thumbnail" onclick="event.stopPropagation(); window.open('${req.image}', '_blank')">`
+                    : '<div style="width:48px;height:48px;background:rgba(255,255,255,0.05);border-radius:8px;"></div>';
+
+                const answerStyle = req.answer ? 'color: white; font-weight: 800; font-size: 1.2rem; font-family: monospace;' : 'color: #52525b;';
+                const answerText = req.answer || '...';
+
+                // Truncate Device ID
+                const devIdShort = req.deviceId && req.deviceId.length > 10 ? req.deviceId.substring(0, 8) + '...' : (req.deviceId || '?');
+
+                return `
+                <tr onclick="if('${req.status}' === 'pending' || '${req.status}' === 'error') openModal('${req.id}')" style="cursor: ${req.status !== 'completed' ? 'pointer' : 'default'}">
+                    <td>${imgThumb}</td>
+                    <td style="font-size: 0.85rem; color: var(--text-muted);">${new Date(req.createdAt).toLocaleTimeString()}</td>
+                    <td style="font-family: monospace; color: var(--accent);">${req.id}</td>
+                    <td title="${req.deviceId}">${devIdShort}</td>
+                    <td>${statusBadge}</td>
+                    <td style="${answerStyle}">${answerText}</td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDevices() {
+            const tbody = document.getElementById('devicesTableBody');
+            if (currentDevices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 40px; color: var(--text-muted);">No devices connected</td></tr>';
+                return;
+            }
+            tbody.innerHTML = currentDevices.map(dev => `
+                <tr>
+                    <td style="font-family: monospace; font-size: 1.1rem; color: #fff;">${dev.id}</td>
+                    <td>${new Date(dev.lastSeen).toLocaleTimeString()}</td>
+                    <td>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${dev.autoAnswer ? 'checked' : ''} onchange="toggleAuto('${dev.id}', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="filterByDevice('${dev.id}')">View Logs</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderErrors() {
+            const tbody = document.getElementById('errorsTableBody');
+            const errors = currentRequests.filter(r => r.status === 'error' || r.status === 'failed');
+
+            if (errors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: var(--text-muted)">System Healthy</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = errors.map(req => `
+                <tr>
+                    <td>${new Date(req.createdAt).toLocaleTimeString()}</td>
+                    <td>${req.id}</td>
+                    <td>${req.deviceId}</td>
+                    <td style="color: var(--danger)">Detailed error logged</td>
+                    <td><button class="btn btn-primary btn-sm" onclick="openModal('${req.id}')">Retry / Resolve</button></td>
+                </tr>
+             `).join('');
+        }
+
+        // ... (Settings & Modal logic remains largely same, just styled via CSS)
+        // Re-implementing simplified versions for compatibility:
+
+        function refreshSettings() {
+            fetch('/api/keys-full').then(r => r.json()).then(data => {
+                const tbody = document.getElementById('settingsTableBody');
+                if (!data.keys || data.keys.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px;">No keys configured</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.keys.map((k, i) => `
+                    <tr>
+                        <td style="font-family: monospace; color: var(--text-muted);">${i + 1}</td>
+                        <td style="font-family: monospace;">•••• ${k.key.slice(-6)}</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                         <td><span style="color: var(--success)">~Active</span></td>
+                        <td><button class="btn btn-danger btn-sm" onclick="deleteKey('${k.id || i}')">Revoke</button></td>
+                    </tr>
+                 `).join('');
+            });
+        }
+
+        function addApiKey() {
+            const val = document.getElementById('newApiKeyInput').value.trim();
+            if (!val) return;
+            fetch('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ apiKey: val }) })
+                .then(() => { document.getElementById('newApiKeyInput').value = ''; refreshSettings(); });
+        }
+        function deleteKey(id) {
+            if (!confirm("Revoke this key?")) return;
+            // Handle memory vs ID deletion logic simplification
+            fetch('/api/keys', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id.toString().includes('mem') ? id : id }) })
+                .then(() => refreshSettings());
+        }
+        function toggleAuto(id, enabled) {
+            fetch(`/api/devices/${id}/toggle-auto`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }) })
+                .then(() => refreshData());
+        }
+        function forceSync() { fetch('/api/keys/sync', { method: 'POST' }).then(() => { alert('Synced'); refreshSettings(); }); }
+
+        // Modal
+        function openModal(id) {
+            activeModalRequestId = id;
+            document.getElementById('approvalModal').classList.add('active');
+            document.getElementById('modalSub').innerText = `ID: ${id}`;
+            fetch(`/api/status/${id}`).then(r => r.json()).then(data => {
+                document.getElementById('modalImage').src = data.image || '';
+            });
+        }
+        function closeModal() { document.getElementById('approvalModal').classList.remove('active'); }
+        function approve(ans) {
+            fetch(`/api/submit-answer/${activeModalRequestId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answer: ans }) })
+                .then(() => { closeModal(); refreshData(); });
+        }
+        function clearLogs() { fetch('/api/logs', { method: 'DELETE' }).then(() => refreshData()); }
+        function filterByDevice(id) { currentDeviceFilter = id; switchTab('logs'); refreshData(); }
+
+        // Keyboard close
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    </script>
+</body>
+
+</html>

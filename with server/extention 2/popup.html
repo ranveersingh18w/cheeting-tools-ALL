@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MCQ AI Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 380px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+      padding: 15px;
+      border-bottom: 3px solid #00ff00;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      margin-bottom: 5px;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: bold;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: #333;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 15px;
+    }
+
+    .section {
+      margin-bottom: 15px;
+      background: #2a2a2a;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid #00ff00;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #00ff00;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"] {
+      padding: 8px 10px;
+      border: 2px solid #00ff00;
+      border-radius: 4px;
+      background: #1a1a1a;
+      color: #00ff00;
+      font-size: 11px;
+      font-family: monospace;
+      transition: all 0.3s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #00ff00;
+      opacity: 0.5;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.6);
+      border-color: #00ff00;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      background: #333;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .radio-option:hover {
+      background: #3a3a3a;
+      border-color: #00ff00;
+    }
+
+    .radio-option.selected {
+      background: #2a4a2a;
+      border-color: #00ff00;
+      box-shadow: inset 0 0 8px rgba(0, 255, 0, 0.3);
+    }
+
+    .radio-option input[type="radio"] {
+      width: 14px;
+      height: 14px;
+      margin-right: 10px;
+      cursor: pointer;
+      accent-color: #00ff00;
+    }
+
+    .radio-option label {
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      flex: 1;
+      margin: 0;
+      color: #fff;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #saveSettingsBtn {
+      background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+      color: #1a1a1a;
+      font-weight: bold;
+      flex: 1;
+      border: none;
+      box-shadow: 0 4px 10px rgba(0, 255, 0, 0.3);
+    }
+
+    #saveSettingsBtn:hover {
+      box-shadow: 0 6px 20px rgba(0, 255, 0, 0.6);
+    }
+
+    #captureBtn {
+      background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+      color: #1a1a1a;
+      width: 100%;
+      padding: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 10px;
+      box-shadow: 0 4px 10px rgba(0, 255, 0, 0.3);
+    }
+
+    #captureBtn:hover {
+      box-shadow: 0 6px 20px rgba(0, 255, 0, 0.6);
+    }
+
+    .info-box {
+      background: #2a3a2a;
+      border-left: 4px solid #00ff00;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-top: 10px;
+      line-height: 1.6;
+      color: #a0ffa0;
+      font-family: monospace;
+    }
+
+    .info-box strong {
+      color: #00ff00;
+    }
+
+    .keyboard-hint {
+      background: #2a3a3a;
+      border-left: 4px solid #00b8ff;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      margin-top: 8px;
+      line-height: 1.4;
+      color: #a0c8ff;
+      font-family: monospace;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-configured {
+      background: #2a4a2a;
+      color: #00ff00;
+      border: 1px solid #00ff00;
+    }
+
+    .status-missing {
+      background: #4a2a2a;
+      color: #ff6b6b;
+      border: 1px solid #ff6b6b;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #00ff00, transparent);
+      opacity: 0.3;
+      margin: 12px 0;
+    }
+
+    .footer-text {
+      font-size: 9px;
+      color: #666;
+      text-align: center;
+      margin-top: 10px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 MCQ AI SENDER</h1>
+    <p>Screenshot to Server</p>
+  </div>
+
+  <div class="content">
+    <!-- Server Configuration -->
+    <div class="section">
+      <div class="section-title">⚙️ Server Config</div>
+      <div class="input-group">
+        <label for="serverUrlInput">Server URL:</label>
+        <input 
+          type="text" 
+          id="serverUrlInput" 
+          placeholder="http://localhost:3000"
+        >
+      </div>
+      <div class="status-badge status-configured" id="serverStatus">✅ Ready</div>
+    </div>
+
+    <!-- Activation Mode -->
+    <div class="section">
+      <div class="section-title">⌨️ Activation Mode</div>
+      <div class="radio-group">
+        <div class="radio-option selected" id="tripleClickOption">
+          <input type="radio" id="tripleClickRadio" name="activationMode" value="tripleclick" checked>
+          <label for="tripleClickRadio">Triple Click MCQ</label>
+        </div>
+        <div class="radio-option" id="ctrlShiftAOption">
+          <input type="radio" id="ctrlShiftARadio" name="activationMode" value="ctrlshifta">
+          <label for="ctrlShiftARadio">Ctrl + Shift + A</label>
+        </div>
+      </div>
+      <div class="keyboard-hint">
+        > choose activation method
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="info-box">
+      <strong>» WORKFLOW:</strong><br>
+      [1] CAPTURE<br>
+      [2] SEND<br>
+      [3] DASHBOARD<br>
+      [4] ANSWER
+    </div>
+
+    <!-- Buttons -->
+    <div class="button-group">
+      <button id="saveSettingsBtn">💾 Save</button>
+    </div>
+    
+    <button id="captureBtn">
+      📸 CAPTURE NOW
+    </button>
+
+    <div class="footer-text">
+      v1.0 | MCQ AI System
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

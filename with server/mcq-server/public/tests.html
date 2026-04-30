@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Zone | MCQ Playground</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --accent: #3b82f6;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        nav {
+            background: #0f172a;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Quiz Platforms */
+        .platform {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .platform.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Questions */
+        .question-item {
+            margin-bottom: 40px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+        }
+
+        .q-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* Platform 1: Classic Forms */
+        .classic-opt label {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .classic-opt label:hover {
+            background: #334155;
+        }
+
+        .classic-opt input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+
+        /* Platform 2: Modern Cards (Divs) */
+        .grid-opts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .card-opt {
+            background: #0f172a;
+            border: 2px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        .card-opt:hover {
+            border-color: var(--accent);
+            background: #1e293b;
+        }
+
+        /* Platform 3: Reasoning / Visual */
+        .visual-box {
+            background: #fff;
+            color: #000;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 1.2rem;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .tag-logic {
+            background: rgba(236, 72, 153, 0.2);
+            color: #f472b6;
+        }
+
+        .tag-math {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .tag-pattern {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">⚡ MCQ/<span>AI</span></a>
+        <div>
+            <a href="/" style="color:white; text-decoration:none; margin-right:20px;">Home</a>
+            <a href="/dashboard" style="color:var(--text-secondary); text-decoration:none;">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>Extension Test Zone</h1>
+            <p>Select a simulated platform below to test the AI's answering capabilities.</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab-btn active" onclick="switchPlatform('p1')">Platform A: Classic</div>
+            <div class="tab-btn" onclick="switchPlatform('p2')">Platform B: Modern UI</div>
+            <div class="tab-btn" onclick="switchPlatform('p3')">Platform C: Logical Reasoning</div>
+        </div>
+
+        <!-- PLATFORM A: Standard HTML Forms -->
+        <div id="p1" class="platform active">
+            <h2 style="margin-bottom:30px; border-bottom:1px solid #ffffff10; padding-bottom:20px;">Mock Exam Portal
+                v1.0</h2>
+
+            <div class="question-item">
+                <div class="status-tag tag-math">Basic Math</div>
+                <div class="q-text">1. If x + 5 = 12, what is the value of 2x?</div>
+                <div class="classic-opt">
+                    <label><input type="radio" name="q1"> 7</label>
+                    <label><input type="radio" name="q1"> 14</label>
+                    <label><input type="radio" name="q1"> 24</label>
+                    <label><input type="radio" name="q1"> 17</label>
+                </div>
+            </div>
+
+            <div class="question-item">
+                <div class="status-tag tag-logic">General Knowledge</div>
+                <div class="q-text">2. Which gas is most abundant in the Earth's atmosphere?</div>
+                <div class="classic-opt">
+                    <label><input type="radio" name="q2"> Oxygen</label>
+                    <label><input type="radio" name="q2"> Carbon Dioxide</label>
+                    <label><input type="radio" name="q2"> Nitrogen</label>
+                    <label><input type="radio" name="q2"> Hydrogen</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- PLATFORM B: Modern Div/Button Layouts -->
+        <div id="p2" class="platform">
+            <h2 style="margin-bottom:30px; font-family:'JetBrains Mono'">>> DEV_SKILLS_ASSESSMENT</h2>
+
+            <div class="question-item">
+                <div class="status-tag tag-pattern">Coding Logic</div>
+                <div class="q-text">Which of the following serves as the 'Entry Point' in a standard C program?</div>
+                <div class="grid-opts">
+                    <div class="card-opt">start()</div>
+                    <div class="card-opt">init()</div>
+                    <div class="card-opt">main()</div>
+                    <div class="card-opt">run()</div>
+                </div>
+            </div>
+
+            <div class="question-item">
+                <div class="status-tag tag-pattern">Database</div>
+                <div class="q-text">What does SQL stand for?</div>
+                <div class="grid-opts">
+                    <div class="card-opt">Structured Query Language</div>
+                    <div class="card-opt">Strong Question Language</div>
+                    <div class="card-opt">Structured Quick Log</div>
+                    <div class="card-opt">System Query Logic</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PLATFORM C: Reasoning -->
+        <div id="p3" class="platform">
+            <h2 style="margin-bottom:30px;">🧠 Advanced Reasoning</h2>
+
+            <div class="question-item">
+                <div class="status-tag tag-logic">Syllogism</div>
+                <div class="q-text">Statements:<br>1. All Cats are Dogs.<br>2. Some Dogs are
+                    Birds.<br><br>Conclusion:<br>I. Some Cats are Birds.<br>II. Some Dogs are not Cats.</div>
+                <div class="classic-opt">
+                    <label><input type="radio" name="r1"> Only I follows</label>
+                    <label><input type="radio" name="r1"> Only II follows</label>
+                    <label><input type="radio" name="r1"> Either I or II follows</label>
+                    <label><input type="radio" name="r1"> Neither I nor II follows</label>
+                </div>
+            </div>
+
+            <div class="question-item">
+                <div class="status-tag tag-pattern">Series Completion</div>
+                <div class="q-text">Look at this series: 2, 1, (1/2), (1/4), ... What number should come next?</div>
+                <div class="grid-opts">
+                    <div class="card-opt">(1/3)</div>
+                    <div class="card-opt">(1/8)</div>
+                    <div class="card-opt">(2/8)</div>
+                    <div class="card-opt">(1/16)</div>
+                </div>
+            </div>
+
+            <div class="question-item">
+                <div class="status-tag tag-logic">Decoding</div>
+                <div class="q-text">If 'WATER' is written as 'YCVGT', how is 'HKTG' written in that code?</div>
+                <div class="grid-opts">
+                    <div class="card-opt">FIRE</div>
+                    <div class="card-opt">IRGV</div>
+                    <div class="card-opt">JQUH</div>
+                    <div class="card-opt">REIF</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchPlatform(pid) {
+            document.querySelectorAll('.platform').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(pid).classList.add('active');
+
+            // Highlight active tab
+            const tabs = document.querySelectorAll('.tab-btn');
+            if (pid === 'p1') tabs[0].classList.add('active');
+            if (pid === 'p2') tabs[1].classList.add('active');
+            if (pid === 'p3') tabs[2].classList.add('active');
+        }
+
+        // Add interactivity to cards to simulate real selection
+        document.querySelectorAll('.card-opt').forEach(card => {
+            card.addEventListener('click', function () {
+                // Remove active from siblings
+                this.parentElement.querySelectorAll('.card-opt').forEach(c => {
+                    c.style.borderColor = 'var(--border)';
+                    c.style.background = '#0f172a';
+                    c.style.color = '#fff';
+                });
+
+                // Add active to clicked
+                this.style.borderColor = '#3b82f6';
+                this.style.background = '#1e3a8a';
+                this.style.color = '#fff';
+            });
+        });
+    </script>
+</body>
+
+</html>
